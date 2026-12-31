@@ -1,38 +1,96 @@
-import { useEffect, useRef } from "react";
-import { motion } from "framer-motion";
+
+import { useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
-  Sparkles,
+  ArrowUpRight,
   Code2,
-  PenTool,
-  Headphones,
+  Palette,
+  Server,
 } from "lucide-react";
 
 import profile from "../assets/images/profile.png";
+import { usePreferences } from "../context/PreferencesContext";
+
+const expertise = [
+  {
+    icon: Server,
+    title: {
+      en: "IT Support & Infrastructure",
+      id: "IT Support & Infrastruktur",
+    },
+    description: {
+      en: "Technical Support, Hardware & Systems",
+      id: "Dukungan Teknis, Hardware & Sistem",
+    },
+    color: "text-cyan-500 dark:text-cyan-400",
+    background: "bg-cyan-500/10 dark:bg-cyan-400/10",
+    featured: true,
+  },
+  {
+    icon: Code2,
+    title: {
+      en: "Software Development",
+      id: "Software Development",
+    },
+    description: {
+      en: "Web Applications & Digital Solutions",
+      id: "Aplikasi Web & Solusi Digital",
+    },
+    color: "text-blue-500 dark:text-blue-400",
+    background: "bg-blue-500/10 dark:bg-blue-400/10",
+  },
+  {
+    icon: Palette,
+    title: {
+      en: "Graphic Design",
+      id: "Desain Grafis",
+    },
+    description: {
+      en: "Visual Design & Brand Communication",
+      id: "Desain Visual & Komunikasi Brand",
+    },
+    color: "text-indigo-500 dark:text-indigo-400",
+    background: "bg-indigo-500/10 dark:bg-indigo-400/10",
+  },
+];
 
 export default function Hero() {
+  const { language, theme } = usePreferences();
+
+  const isDark = theme === "dark";
   const cardRef = useRef(null);
   const lightRef = useRef(null);
-  const sectionRef = useRef(null);
+  const prefersReducedMotion = useReducedMotion();
 
-  /* GLOBAL PARALLAX BACKGROUND */
-  useEffect(() => {
-    const move = (e) => {
-      const x = e.clientX / window.innerWidth;
-      const y = e.clientY / window.innerHeight;
+  const content = {
+    en: {
+      identity: "IT & Digital Technology Professional",
+      portfolio: "Professional Portfolio",
+      role: "IT & Digital Technology",
+      description:
+        "Working across IT support, infrastructure, and software development, with a background in graphic design. Focused on solving technical problems and building practical digital solutions.",
+      projects: "Explore Projects",
+      contact: "Contact Me",
+    },
+    id: {
+      identity: "Profesional IT & Teknologi Digital",
+      portfolio: "Portofolio Profesional",
+      role: "IT & Teknologi Digital",
+      description:
+        "Berpengalaman di bidang IT support, infrastruktur, dan pengembangan perangkat lunak, dengan latar belakang desain grafis. Berfokus pada penyelesaian masalah teknis dan pengembangan solusi digital yang praktis.",
+      projects: "Lihat Proyek",
+      contact: "Hubungi Saya",
+    },
+  };
 
-      if (sectionRef.current) {
-        sectionRef.current.style.setProperty("--x", `${x * 100}%`);
-        sectionRef.current.style.setProperty("--y", `${y * 100}%`);
-      }
-    };
+  const t = content[language] || content.en;
 
-    window.addEventListener("mousemove", move);
-    return () => window.removeEventListener("mousemove", move);
-  }, []);
+  /* ================= PROFILE INTERACTION ================= */
 
-  /* 3D CARD */
-  const handleMove = (e) => {
+  const handleMove = (event) => {
+    if (prefersReducedMotion || event.pointerType === "touch") return;
+
     const card = cardRef.current;
     const light = lightRef.current;
 
@@ -40,217 +98,292 @@ export default function Hero() {
 
     const rect = card.getBoundingClientRect();
 
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
 
-    const rotateY = ((x / rect.width) - 0.5) * 18;
-    const rotateX = ((y / rect.height) - 0.5) * -18;
+    const rotateY = (x / rect.width - 0.5) * 6;
+    const rotateX = (y / rect.height - 0.5) * -6;
 
     card.style.transform = `
-      perspective(1400px)
+      perspective(1200px)
       rotateX(${rotateX}deg)
       rotateY(${rotateY}deg)
-      scale3d(1.03,1.03,1.03)
+      scale3d(1.015, 1.015, 1.015)
     `;
 
+    // Warm yellow spotlight, restricted to the photo.
     light.style.background = `
       radial-gradient(
-        circle at ${x}px ${y}px,
-        rgba(255,255,255,0.55),
-        rgba(255,255,255,0.10) 20%,
-        transparent 55%
+        circle 170px at ${x}px ${y}px,
+        rgba(255, 218, 130, 0.38) 0%,
+        rgba(255, 190, 90, 0.17) 35%,
+        rgba(255, 175, 70, 0.05) 60%,
+        transparent 100%
       )
     `;
+
+    light.style.opacity = "1";
   };
 
-  const reset = () => {
+  const resetCard = () => {
     if (!cardRef.current || !lightRef.current) return;
 
-    cardRef.current.style.transform =
-      "perspective(1400px) rotateX(0deg) rotateY(0deg) scale(1)";
-    lightRef.current.style.background = "none";
-  };
+    cardRef.current.style.transform = `
+      perspective(1200px)
+      rotateX(0deg)
+      rotateY(0deg)
+      scale3d(1, 1, 1)
+    `;
 
-  const services = [
-    {
-      icon: <Code2 size={18} />,
-      title: "Web Developer",
-      desc: "Fast, responsive, and modern websites.",
-      color: "blue",
-    },
-    {
-      icon: <PenTool size={18} />,
-      title: "Graphic Design",
-      desc: "Clean visuals that actually communicate.",
-      color: "pink",
-    },
-    {
-      icon: <Headphones size={18} />,
-      title: "IT Support",
-      desc: "Reliable solutions for real problems.",
-      color: "purple",
-    },
-  ];
+    lightRef.current.style.opacity = "0";
+  };
 
   return (
     <section
       id="hero"
-      ref={sectionRef}
-      className="relative min-h-screen overflow-hidden bg-black text-white pt-25 flex items-center [--x:50%] [--y:50%]"
+      className={`relative flex min-h-screen items-center overflow-hidden pb-20 pt-28 ${
+        isDark
+          ? "bg-neutral-950 text-white"
+          : "bg-neutral-50 text-neutral-950"
+      }`}
     >
-      {/* BASE */}
-      <div className="absolute inset-0 -z-30 bg-black" />
+      {/* BACKGROUND */}
 
-      {/* INTERACTIVE LIGHT */}
-      <div
-        className="absolute inset-0 -z-20 transition-all duration-300"
-        style={{
-          background: `
-            radial-gradient(700px at var(--x) var(--y), rgba(255,255,255,0.06), transparent 60%)
-          `,
-        }}
-      />
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className={`absolute inset-0 ${
+            isDark
+              ? "bg-[radial-gradient(650px_at_50%_50%,rgba(255,255,255,0.025),transparent_65%)]"
+              : "bg-[radial-gradient(650px_at_50%_50%,rgba(8,145,178,0.045),transparent_65%)]"
+          }`}
+        />
 
-      {/* COLOR BLOBS */}
-      <div className="absolute top-[-10%] left-[-5%] w-[500px] h-[500px] bg-blue-500/20 blur-[130px] -z-20 animate-pulse" />
-      <div className="absolute bottom-[-10%] right-[-5%] w-[500px] h-[500px] bg-pink-500/20 blur-[130px] -z-20 animate-pulse" />
-      <div className="absolute top-[35%] left-[45%] w-[350px] h-[350px] bg-purple-500/15 blur-[120px] -z-20" />
+        <div className="absolute -left-40 -top-40 h-[450px] w-[450px] rounded-full bg-cyan-500/[0.08] blur-[130px]" />
 
-      {/* GRID */}
-      <div className="absolute inset-0 opacity-[0.04] -z-10 bg-[linear-gradient(rgba(255,255,255,0.7)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.7)_1px,transparent_1px)] bg-[size:45px_45px]" />
+        <div className="absolute -bottom-40 -right-40 h-[450px] w-[450px] rounded-full bg-blue-600/[0.09] blur-[130px]" />
 
-      <div className="max-w-7xl mx-auto px-4 w-full">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          {/* LEFT */}
+        <div
+          className={`absolute inset-0 bg-[linear-gradient(rgba(115,115,115,0.6)_1px,transparent_1px),linear-gradient(90deg,rgba(115,115,115,0.6)_1px,transparent_1px)] bg-[size:55px_55px] ${
+            isDark ? "opacity-[0.025]" : "opacity-[0.045]"
+          }`}
+        />
+      </div>
+
+      <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
+        <div className="grid items-center gap-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12">
+
+          {/* PROFILE */}
+
           <motion.div
-            initial={{ opacity: 0, y: 60 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9 }}
-            className="order-2 lg:order-1 text-center lg:text-left"
+            initial={
+              prefersReducedMotion
+                ? false
+                : { opacity: 0, scale: 0.96 }
+            }
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7 }}
+            className="order-1 flex justify-center lg:order-2"
           >
-            {/* LABEL */}
-            <div className="flex items-center justify-center lg:justify-start gap-3 mb-6 sm:mb-8">
-              <div className="h-[1px] w-10 bg-gradient-to-r from-blue-500 to-transparent" />
+            <div className="relative">
 
-              <span className="text-blue-400 text-[10px] font-bold uppercase tracking-[0.25em]">
-                Halo, Saya
+              {/* DECORATIVE FRAME */}
+
+              <div
+                className={`absolute -inset-4 rounded-[34px] border ${
+                  isDark
+                    ? "border-neutral-400/20"
+                    : "border-neutral-400/30"
+                } motion-safe:animate-spin`}
+                style={{
+                  animationDuration: "90s",
+                  animationTimingFunction: "linear",
+                }}
+              />
+
+              <div className="absolute -inset-2 rounded-[30px] border border-cyan-400/20" />
+
+              {/* PROFILE IMAGE AND INTERACTION */}
+
+              <div
+                ref={cardRef}
+                onPointerMove={handleMove}
+                onPointerLeave={resetCard}
+                className="relative will-change-transform"
+                style={{
+                  transition: prefersReducedMotion
+                    ? "none"
+                    : "transform 220ms ease-out",
+                }}
+              >
+                <div className="relative rounded-[27px] bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-500 p-[2px] shadow-[0_20px_80px_rgba(59,130,246,0.18)]">
+                  <div className="relative overflow-hidden rounded-[25px] bg-neutral-900">
+
+                    <img
+                      src={profile}
+                      alt="Muhammad Rafli Tawil"
+                      fetchPriority="high"
+                      decoding="async"
+                      className="aspect-[4/5] w-[255px] object-cover sm:w-[295px] md:w-[325px] lg:w-[355px]"
+                    />
+
+                    {/* WARM SPOTLIGHT */}
+
+                    <div
+                      ref={lightRef}
+                      className="pointer-events-none absolute inset-0 opacity-0 mix-blend-screen transition-opacity duration-200"
+                    />
+
+                  </div>
+                </div>
+              </div>
+
+              {/* PROFILE CAPTION */}
+
+              <div
+                className={`absolute -bottom-5 left-1/2 z-10 w-max -translate-x-1/2 rounded-2xl border px-5 py-3 text-center shadow-xl backdrop-blur-xl ${
+                  isDark
+                    ? "border-white/10 bg-neutral-900/95"
+                    : "border-neutral-200 bg-white/95"
+                }`}
+              >
+                <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-cyan-500 dark:text-cyan-400">
+                  {t.portfolio}
+                </p>
+
+                <p
+                  className={`mt-1 text-sm font-semibold ${
+                    isDark ? "text-white" : "text-neutral-900"
+                  }`}
+                >
+                  {t.role}
+                </p>
+              </div>
+
+              {/* GLOW */}
+
+              <div className="pointer-events-none absolute inset-0 -z-10 rounded-full bg-cyan-500/20 blur-[85px]" />
+            </div>
+          </motion.div>
+
+          {/* MAIN CONTENT */}
+
+          <motion.div
+            initial={
+              prefersReducedMotion
+                ? false
+                : { opacity: 0, y: 25 }
+            }
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.1 }}
+            className="order-2 text-center lg:order-1 lg:text-left"
+          >
+
+            {/* PROFESSIONAL IDENTITY */}
+
+            <div className="mb-6 flex items-center justify-center gap-3 lg:justify-start">
+              <span className="h-px w-8 bg-cyan-500 dark:bg-cyan-400" />
+
+              <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-cyan-600 dark:text-cyan-400 sm:text-xs">
+                {t.identity}
               </span>
             </div>
 
-            {/* TITLE */}
-            <h1 className="text-4xl sm:text-5xl md:text-7xl font-black leading-[1.05] uppercase">
+            {/* NAME */}
+
+            <h1
+              className={`text-[2.65rem] font-bold leading-[1.12] tracking-tight sm:text-5xl md:text-6xl xl:text-[4.25rem] ${
+                isDark ? "text-white" : "text-neutral-950"
+              }`}
+            >
               Muhammad
-              <br />
-              <span className="bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-500 bg-clip-text text-transparent uppercase">
-                Rafli Tawil
+
+              <span className="mt-1 block bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 bg-clip-text text-transparent">
+                Rafli Tawil.
               </span>
             </h1>
 
-            {/* SUBTEXT */}
-            <p className="mt-6 text-gray-400 text-base md:text-lg leading-relaxed max-w-xl mx-auto lg:mx-0">
-              I build fast, responsive websites that help businesses and personal brands look more professional and stand out online.
+            {/* DESCRIPTION */}
+
+            <p
+              className={`mx-auto mt-6 max-w-xl text-sm leading-[1.9] sm:text-base lg:mx-0 ${
+                isDark ? "text-neutral-400" : "text-neutral-600"
+              }`}
+            >
+              {t.description}
             </p>
 
-            {/* SERVICES */}
-            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4 mt-10">
-              {services.map((item, i) => (
-                <motion.div
-                  key={i}
-                  whileHover={{ y: -6 }}
-                  className="rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-xl p-5 text-left group"
-                >
-                  <div
-                    className={`w-11 h-11 rounded-xl flex items-center justify-center mb-4
-                    ${item.color === "blue"
-                        ? "bg-blue-500/10 text-blue-400"
-                        : item.color === "pink"
-                          ? "bg-pink-500/10 text-pink-400"
-                          : "bg-purple-500/10 text-purple-400"
-                      }`}
-                  >
-                    {item.icon}
-                  </div>
+            {/* EXPERTISE */}
 
-                  <h3 className="font-semibold">{item.title}</h3>
-                  <p className="text-sm text-gray-400 mt-2 leading-relaxed">
-                    {item.desc}
-                  </p>
-                </motion.div>
-              ))}
+            <div className="mt-8 grid grid-cols-1 gap-3 text-left sm:grid-cols-3">
+              {expertise.map((item) => {
+                const Icon = item.icon;
+
+                return (
+                  <div
+                    key={item.title.en}
+                    className={`rounded-2xl border p-4 transition-colors duration-300 ${
+                      item.featured
+                        ? isDark
+                          ? "border-cyan-400/20 bg-cyan-400/[0.055]"
+                          : "border-cyan-500/25 bg-cyan-500/[0.055]"
+                        : isDark
+                          ? "border-white/[0.07] bg-white/[0.025] hover:border-white/15"
+                          : "border-neutral-200 bg-white/70 hover:border-neutral-300"
+                    }`}
+                  >
+                    <div
+                      className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl ${item.background} ${item.color}`}
+                    >
+                      <Icon size={18} strokeWidth={1.8} />
+                    </div>
+
+                    <h2
+                      className={`text-xs font-semibold leading-relaxed sm:text-[13px] ${
+                        isDark ? "text-white" : "text-neutral-900"
+                      }`}
+                    >
+                      {item.title[language] || item.title.en}
+                    </h2>
+
+                    <p
+                      className={`mt-1 text-[10px] leading-relaxed sm:text-[11px] ${
+                        isDark ? "text-neutral-500" : "text-neutral-500"
+                      }`}
+                    >
+                      {item.description[language] || item.description.en}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
 
             {/* CTA */}
-            <div className="flex flex-wrap justify-center lg:justify-start gap-4 mt-10">
+
+            <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
               <a
                 href="#projects"
-                className="px-7 h-14 rounded-2xl bg-white text-black font-semibold flex items-center gap-2 hover:scale-105 transition"
+                className="group inline-flex h-12 items-center gap-2 rounded-xl bg-neutral-900 px-5 text-sm font-semibold text-white transition-colors hover:bg-cyan-500 hover:text-neutral-950 dark:bg-white dark:text-neutral-950 dark:hover:bg-cyan-400 sm:px-6"
               >
-                See My Projects
-                <ArrowRight size={18} />
+                {t.projects}
+
+                <ArrowRight
+                  size={17}
+                  className="transition-transform group-hover:translate-x-1"
+                />
               </a>
 
               <a
                 href="#contact"
-                className="px-7 h-14 rounded-2xl border border-white/15 bg-white/5 backdrop-blur-xl flex items-center hover:bg-white/10 transition"
+                className={`inline-flex h-12 items-center gap-2 rounded-xl border px-5 text-sm font-medium transition-colors sm:px-6 ${
+                  isDark
+                    ? "border-white/15 bg-white/[0.035] text-white hover:border-white/25 hover:bg-white/[0.08]"
+                    : "border-neutral-300 bg-white/70 text-neutral-800 hover:border-neutral-400 hover:bg-white"
+                }`}
               >
-                Start a Project
+                {t.contact}
+
+                <ArrowUpRight size={16} />
               </a>
-            </div>
-          </motion.div>
-
-          {/* RIGHT */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8, rotate: -5 }}
-            animate={{ opacity: 1, scale: 1, rotate: 0 }}
-            transition={{ duration: 1 }}
-            className="order-1 lg:order-2 flex justify-center"
-          >
-            <div
-              ref={cardRef}
-              onMouseMove={handleMove}
-              onMouseLeave={reset}
-              className="relative transition-transform duration-200 ease-out will-change-transform group"
-            >
-              {/* LIGHT */}
-              <div
-                ref={lightRef}
-                className="absolute inset-0 rounded-[30px] z-20 pointer-events-none mix-blend-screen"
-              />
-
-              {/* FLOATING RING */}
-              <div className="absolute -inset-6 rounded-[40px] border border-white/10 animate-spin [animation-duration:14s]" />
-
-              {/* FRAME */}
-              <div className="relative p-[2px] rounded-[30px] bg-gradient-to-br from-cyan-400 via-blue-500 to-fuchsia-500 shadow-[0_20px_80px_rgba(59,130,246,0.35)]">
-                <div className="rounded-[28px] bg-neutral-950 overflow-hidden relative">
-                  <img
-                    src={profile}
-                    alt="profile"
-                    className="w-[310px] sm:w-[360px] md:w-[430px] object-cover group-hover:scale-[1.03] transition duration-500"
-                  />
-                </div>
-              </div>
-
-              {/* BADGE */}
-              <div className="absolute bottom-4 right-4 px-4 py-3 rounded-2xl bg-black/70 border border-white/10 backdrop-blur-xl flex items-center gap-3">
-                <span className="relative flex h-3 w-3">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                  <span className="relative inline-flex h-3 w-3 rounded-full bg-green-400"></span>
-                </span>
-
-                <span className="text-sm text-gray-200">
-                  Ready for collaboration
-                </span>
-              </div>
-
-              {/* FLOATING MINI CARD */}
-              <div className="absolute -left-6 top-10 px-4 py-3 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-xl">
-                <p className="text-xs text-gray-400">Experience</p>
-                <p className="font-bold">3+ Years</p>
-              </div>
-
-              {/* GLOW */}
-              <div className="absolute inset-0 -z-10 blur-[90px] opacity-50 bg-gradient-to-br from-cyan-500 via-blue-500 to-fuchsia-500 rounded-full" />
             </div>
           </motion.div>
         </div>

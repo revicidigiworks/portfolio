@@ -1,259 +1,236 @@
-import { useEffect, useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Menu,
   X,
-  ChevronDown,
-  Sparkles,
   ArrowUpRight,
+  BriefcaseBusiness,
+  Sun,
+  Moon,
 } from "lucide-react";
 
 import logo from "../assets/images/revici.webp";
+import { usePreferences } from "../context/PreferencesContext";
+
+const navLinks = [
+  { id: "hero", en: "Home", idLabel: "Beranda" },
+  { id: "about", en: "About", idLabel: "Tentang" },
+  { id: "experience", en: "Experience", idLabel: "Pengalaman" },
+  { id: "skills", en: "Skills", idLabel: "Keahlian" },
+  { id: "projects", en: "Projects", idLabel: "Proyek" },
+  { id: "contact", en: "Contact", idLabel: "Kontak" },
+];
 
 export default function Navbar() {
+  const { language, theme, toggleLanguage, toggleTheme } =
+    usePreferences();
+
+  const isDark = theme === "dark";
+
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("hero");
   const [scrolled, setScrolled] = useState(false);
 
-  const [projectOpen, setProjectOpen] = useState(false); // mobile
-  const [desktopProjectOpen, setDesktopProjectOpen] =
-    useState(false); // desktop
+  const closeMenu = () => setOpen(false);
 
-  const dropdownRef = useRef(null);
+  const navText = (link) =>
+    language === "id" ? link.idLabel : link.en;
 
-  const links = [
-    { id: "hero", label: "home" },
-    { id: "about", label: "about" },
-    { id: "services", label: "services" },
-    { id: "skills", label: "skills" },
-
-    {
-      label: "projects",
-      children: [
-        { id: "projects", label: "web development" },
-        { id: "design", label: "graphic design" },
-      ],
-    },
-
-    { id: "experience", label: "experience" },
-    { id: "contact", label: "contact" },
-  ];
-
-  /* ACTIVE SECTION */
+  // Track active section
   useEffect(() => {
-    const sections = document.querySelectorAll("section");
+    const sections = navLinks
+      .map((link) => document.getElementById(link.id))
+      .filter(Boolean);
 
     const observer = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            setActive(entry.target.id);
-          }
-        });
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort(
+            (a, b) =>
+              b.intersectionRatio - a.intersectionRatio
+          );
+
+        if (visible.length > 0) {
+          setActive(visible[0].target.id);
+        }
       },
       {
-        rootMargin: "-45% 0px -45% 0px",
+        rootMargin: "-25% 0px -55% 0px",
+        threshold: [0, 0.1, 0.25, 0.5],
       }
     );
 
-    sections.forEach((sec) => observer.observe(sec));
+    sections.forEach((section) => observer.observe(section));
 
-    return () => sections.forEach((sec) => observer.unobserve(sec));
+    return () => observer.disconnect();
   }, []);
 
-  /* SCROLL */
+  // Navbar scroll appearance
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 40);
+      setScrolled(window.scrollY > 30);
     };
 
-    window.addEventListener("scroll", handleScroll);
-    return () =>
+    handleScroll();
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
+    return () => {
       window.removeEventListener("scroll", handleScroll);
+    };
   }, []);
 
-  /* BODY LOCK */
+  // Lock body scroll while mobile menu is open
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "auto";
+    const previousOverflow = document.body.style.overflow;
+
+    if (open) {
+      document.body.style.overflow = "hidden";
+    }
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
   }, [open]);
 
-  /* CLOSE DESKTOP DROPDOWN OUTSIDE CLICK */
+  // Close mobile menu with Escape
   useEffect(() => {
-    const handleClick = (e) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target)
-      ) {
-        setDesktopProjectOpen(false);
+    if (!open) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        closeMenu();
       }
     };
 
-    document.addEventListener("mousedown", handleClick);
+    window.addEventListener("keydown", handleKeyDown);
 
-    return () =>
-      document.removeEventListener(
-        "mousedown",
-        handleClick
-      );
-  }, []);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  // Language and theme controls
+  const PreferenceControls = () => (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        onClick={toggleLanguage}
+        aria-label={
+          language === "en"
+            ? "Switch language to Indonesian"
+            : "Switch language to English"
+        }
+        className={`flex h-10 min-w-10 items-center justify-center rounded-xl border px-2.5 text-[11px] font-bold tracking-wide transition ${
+          isDark
+            ? "border-white/10 bg-white/[0.04] text-white/75 hover:bg-white/10 hover:text-white"
+            : "border-white/25 bg-white/10 text-white hover:bg-white/20"
+        }`}
+      >
+        {language === "en" ? "EN" : "ID"}
+      </button>
+
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={
+          isDark ? "Switch to light mode" : "Switch to dark mode"
+        }
+        title={isDark ? "Light Mode" : "Dark Mode"}
+        className={`flex h-10 w-10 items-center justify-center rounded-xl border transition ${
+          isDark
+            ? "border-white/10 bg-white/[0.04] text-amber-300 hover:bg-white/10"
+            : "border-white/25 bg-white/10 text-white hover:bg-white/20"
+        }`}
+      >
+        {isDark ? <Sun size={17} /> : <Moon size={17} />}
+      </button>
+    </div>
+  );
 
   return (
     <>
       {/* NAVBAR */}
       <nav
-        className={`fixed top-0 left-0 w-full z-[999] transition-all duration-500 ${
+        className={`fixed inset-x-0 top-0 z-[999] px-4 transition-all duration-300 sm:px-6 ${
           scrolled ? "py-3" : "py-5"
         }`}
+        aria-label="Main navigation"
       >
-        <div className="max-w-7xl mx-auto px-4">
+        <div className="mx-auto max-w-7xl">
           <div
-            className={`relative overflow-visible rounded-2xl border transition-all duration-500 ${
-              scrolled
-                ? "bg-black/55 border-white/10 backdrop-blur-2xl shadow-[0_10px_60px_rgba(0,0,0,0.55)]"
-                : "bg-white/[0.03] border-white/5 backdrop-blur-xl"
+            className={`relative rounded-2xl border transition-all duration-300 ${
+              isDark
+                ? scrolled
+                  ? "border-white/[0.10] bg-neutral-950/90 shadow-[0_12px_40px_rgba(0,0,0,0.35)] backdrop-blur-2xl"
+                  : "border-white/[0.07] bg-neutral-950/45 backdrop-blur-xl"
+                : scrolled
+                  ? "border-blue-300/30 bg-gradient-to-r from-cyan-500/90 via-blue-500/90 to-indigo-500/90 shadow-[0_12px_40px_rgba(59,130,246,0.18)] backdrop-blur-2xl"
+                  : "border-blue-300/30 bg-gradient-to-r from-cyan-500/85 via-blue-500/85 to-indigo-500/85 backdrop-blur-xl"
             }`}
           >
-            {/* glow */}
-            <div className="absolute inset-0 bg-gradient-to-r from-cyan-500/10 via-transparent to-fuchsia-500/10 pointer-events-none rounded-2xl" />
-
-            <div className="relative px-5 md:px-7 h-[74px] flex items-center justify-between">
-              {/* LOGO */}
+            <div className="flex h-[66px] items-center justify-between px-4 sm:px-6">
+              {/* BRAND */}
               <a
                 href="#hero"
-                className="flex items-center gap-3 group"
+                onClick={closeMenu}
+                aria-label="MASRAPDEV - Home"
+                className="group flex shrink-0 items-center gap-3"
               >
-                <div className="relative">
-                  <img
-                    src={logo}
-                    alt="logo"
-                    className="h-9 object-contain transition duration-300 group-hover:scale-110"
-                  />
-                </div>
+                <img
+                  src={logo}
+                  alt="MASRAPDEV logo"
+                  className="h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-105"
+                />
 
-                <div className="hidden sm:block leading-tight">
-                  <p className="text-white font-semibold tracking-wide">
-                    RAFLI TAWIL
+                <div className="hidden leading-tight sm:block">
+                  <p className="text-sm font-semibold tracking-wide text-white">
+                    MASRAPDEV
                   </p>
-                  <p className="text-[11px] tracking-[0.1em] text-gray-400">
-                    Digital Solutions
+
+                  <p
+                    className={`mt-1 text-[10px] ${
+                      isDark ? "text-white/40" : "text-white/70"
+                    }`}
+                  >
+                    IT & Digital Technology
                   </p>
                 </div>
               </a>
 
-              {/* DESKTOP MENU */}
-              <div className="hidden lg:flex items-center gap-2">
-                {links.map((item) => {
-                  /* PROJECT DROPDOWN */
-                  if (item.children) {
-                    const isActive =
-                      item.children.some(
-                        (child) => child.id === active
-                      );
+              {/* DESKTOP NAVIGATION */}
+              <div className="hidden items-center gap-1 lg:flex">
+                {navLinks.map((link) => {
+                  const isActive = active === link.id;
 
-                    return (
-                      <div
-                        key={item.label}
-                        ref={dropdownRef}
-                        className="relative"
-                      >
-                        <button
-                          onClick={() =>
-                            setDesktopProjectOpen(
-                              !desktopProjectOpen
-                            )
-                          }
-                          className={`px-4 h-11 rounded-xl flex items-center gap-2 text-sm capitalize transition ${
-                            isActive ||
-                            desktopProjectOpen
-                              ? "text-white bg-white/10"
-                              : "text-gray-400 hover:text-white hover:bg-white/5"
-                          }`}
-                        >
-                          {item.label}
-
-                          <ChevronDown
-                            size={16}
-                            className={`transition ${
-                              desktopProjectOpen
-                                ? "rotate-180"
-                                : ""
-                            }`}
-                          />
-                        </button>
-
-                        <AnimatePresence>
-                          {desktopProjectOpen && (
-                            <motion.div
-                              initial={{
-                                opacity: 0,
-                                y: 12,
-                              }}
-                              animate={{
-                                opacity: 1,
-                                y: 0,
-                              }}
-                              exit={{
-                                opacity: 0,
-                                y: 12,
-                              }}
-                              transition={{
-                                duration: 0.22,
-                              }}
-                              className="absolute top-full left-0 pt-3 z-[9999]"
-                            >
-                              <div className="w-64 rounded-2xl bg-black/95 border border-white/10 backdrop-blur-2xl p-2 shadow-[0_20px_60px_rgba(0,0,0,0.55)]">
-                                {item.children.map(
-                                  (child) => (
-                                    <a
-                                      key={child.id}
-                                      href={`#${child.id}`}
-                                      onClick={() =>
-                                        setDesktopProjectOpen(
-                                          false
-                                        )
-                                      }
-                                      className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm capitalize transition ${
-                                        active ===
-                                        child.id
-                                          ? "bg-white/10 text-white"
-                                          : "text-gray-400 hover:text-white hover:bg-white/5"
-                                      }`}
-                                    >
-                                      {
-                                        child.label
-                                      }
-
-                                      <ArrowUpRight
-                                        size={15}
-                                      />
-                                    </a>
-                                  )
-                                )}
-                              </div>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
-                    );
-                  }
-
-                  /* NORMAL LINK */
                   return (
                     <a
-                      key={item.id}
-                      href={`#${item.id}`}
-                      className={`relative px-4 h-11 rounded-xl flex items-center text-sm capitalize transition ${
-                        active === item.id
-                          ? "text-white bg-white/10"
-                          : "text-gray-400 hover:text-white hover:bg-white/5"
+                      key={link.id}
+                      href={`#${link.id}`}
+                      aria-current={
+                        isActive ? "location" : undefined
+                      }
+                      className={`relative flex h-10 items-center rounded-xl px-3.5 text-xs font-medium transition-all duration-200 xl:px-4 xl:text-sm ${
+                        isActive
+                          ? "bg-white/15 text-white"
+                          : "text-white/70 hover:bg-white/[0.08] hover:text-white"
                       }`}
                     >
-                      {item.label}
+                      {navText(link)}
 
-                      {active === item.id && (
+                      {isActive && (
                         <motion.span
-                          layoutId="active-pill"
-                          className="absolute inset-0 rounded-xl border border-cyan-400/20"
+                          layoutId="navbar-active-indicator"
+                          className="absolute inset-0 rounded-xl border border-white/30"
+                          transition={{
+                            type: "spring",
+                            stiffness: 350,
+                            damping: 30,
+                          }}
                         />
                       )}
                     </a>
@@ -261,21 +238,35 @@ export default function Navbar() {
                 })}
               </div>
 
-              {/* RIGHT */}
-              <div className="flex items-center gap-3">
+              {/* RIGHT ACTIONS */}
+              <div className="flex items-center gap-2.5">
+                <div className="hidden lg:block">
+                  <PreferenceControls />
+                </div>
+
                 <a
                   href="#contact"
-                  className="hidden md:flex px-5 h-11 rounded-xl bg-white text-black font-medium items-center gap-2 hover:scale-105 transition"
+                  className={`hidden h-10 items-center gap-2 rounded-xl px-4 text-xs font-semibold transition md:flex ${
+                    isDark
+                      ? "bg-white text-neutral-950 hover:bg-cyan-400"
+                      : "bg-white text-blue-700 hover:bg-neutral-100"
+                  }`}
                 >
-                  <Sparkles size={16} />
-                  Hire Me
+                  <BriefcaseBusiness size={14} />
+                  {language === "id" ? "Hubungi Saya" : "Let's Connect"}
+                  <ArrowUpRight size={14} />
                 </a>
 
+                {/* MOBILE MENU BUTTON */}
                 <button
+                  type="button"
                   onClick={() => setOpen(true)}
-                  className="lg:hidden w-11 h-11 rounded-xl bg-white/5 border border-white/10 text-white flex items-center justify-center"
+                  aria-label="Open navigation menu"
+                  aria-expanded={open}
+                  aria-controls="mobile-navigation"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/[0.10] text-white transition hover:bg-white/20 lg:hidden"
                 >
-                  <Menu size={22} />
+                  <Menu size={20} />
                 </button>
               </div>
             </div>
@@ -283,139 +274,170 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* MOBILE MENU */}
+      {/* MOBILE NAVIGATION */}
       <AnimatePresence>
         {open && (
           <>
-            <motion.div
-              className="fixed inset-0 bg-black/70 backdrop-blur-md z-[998]"
+            {/* Overlay */}
+            <motion.button
+              type="button"
+              aria-label="Close navigation menu"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setOpen(false)}
+              transition={{ duration: 0.2 }}
+              onClick={closeMenu}
+              className="fixed inset-0 z-[1000] cursor-default bg-black/60 backdrop-blur-sm"
             />
 
-            <motion.div
-              initial={{ x: "-100%" }}
+            {/* Drawer */}
+            <motion.aside
+              id="mobile-navigation"
+              initial={{ x: "100%" }}
               animate={{ x: 0 }}
-              exit={{ x: "-100%" }}
+              exit={{ x: "100%" }}
               transition={{
                 type: "spring",
-                damping: 25,
-                stiffness: 180,
+                damping: 28,
+                stiffness: 240,
               }}
-              className="fixed top-0 left-0 h-screen w-[86%] max-w-sm z-[999] bg-neutral-950 border-r border-white/10 flex flex-col"
+              className={`fixed inset-y-0 right-0 z-[1001] flex w-[85%] max-w-[360px] flex-col border-l shadow-2xl ${
+                isDark
+                  ? "border-white/10 bg-neutral-950"
+                  : "border-white/20 bg-gradient-to-br from-cyan-500 via-blue-500 to-indigo-500"
+              }`}
+              aria-label="Mobile navigation"
             >
-              {/* HEADER */}
-              <div className="px-6 h-20 border-b border-white/10 flex items-center justify-between">
-                <img
-                  src={logo}
-                  className="h-8"
-                />
+              {/* Drawer header */}
+              <div
+                className={`flex h-[76px] shrink-0 items-center justify-between border-b px-5 ${
+                  isDark
+                    ? "border-white/[0.07]"
+                    : "border-white/20"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <img
+                    src={logo}
+                    alt="MASRAPDEV logo"
+                    className="h-8 w-auto object-contain"
+                  />
+
+                  <div className="leading-tight">
+                    <p className="text-xs font-semibold tracking-wide text-white">
+                      MASRAPDEV
+                    </p>
+
+                    <p
+                      className={`mt-1 text-[10px] ${
+                        isDark ? "text-white/40" : "text-white/70"
+                      }`}
+                    >
+                      IT & Digital Technology
+                    </p>
+                  </div>
+                </div>
 
                 <button
-                  onClick={() => setOpen(false)}
-                  className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 text-white flex items-center justify-center"
+                  type="button"
+                  onClick={closeMenu}
+                  aria-label="Close navigation menu"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/[0.08] text-white/80 transition hover:bg-white/20 hover:text-white"
                 >
-                  <X size={20} />
+                  <X size={19} />
                 </button>
               </div>
 
-              {/* LINKS */}
-              <div className="flex-1 px-5 py-6 overflow-y-auto space-y-2">
-                {links.map((item) => {
-                  if (item.children) {
+              {/* Drawer links */}
+              <div className="flex-1 overflow-y-auto px-5 py-6">
+                <p
+                  className={`mb-4 px-2 text-[10px] font-semibold uppercase tracking-[0.2em] ${
+                    isDark ? "text-white/30" : "text-white/60"
+                  }`}
+                >
+                  {language === "id" ? "Navigasi" : "Navigation"}
+                </p>
+
+                <div className="space-y-1.5">
+                  {navLinks.map((link, index) => {
+                    const isActive = active === link.id;
+
                     return (
-                      <div key={item.label}>
-                        <button
-                          onClick={() =>
-                            setProjectOpen(
-                              !projectOpen
-                            )
-                          }
-                          className="w-full px-4 py-3 rounded-xl bg-white/5 text-white flex items-center justify-between capitalize"
-                        >
-                          {item.label}
+                      <motion.a
+                        key={link.id}
+                        href={`#${link.id}`}
+                        onClick={closeMenu}
+                        initial={{ opacity: 0, x: 12 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{
+                          delay: index * 0.035,
+                          duration: 0.2,
+                        }}
+                        aria-current={
+                          isActive ? "location" : undefined
+                        }
+                        className={`flex min-h-12 items-center justify-between rounded-xl border px-4 text-sm font-medium transition ${
+                          isActive
+                            ? "border-white/30 bg-white/15 text-white"
+                            : isDark
+                              ? "border-transparent text-white/55 hover:bg-white/[0.04] hover:text-white"
+                              : "border-transparent text-white/75 hover:bg-white/[0.10] hover:text-white"
+                        }`}
+                      >
+                        {navText(link)}
 
-                          <ChevronDown
-                            size={18}
-                            className={`transition ${
-                              projectOpen
-                                ? "rotate-180"
-                                : ""
-                            }`}
-                          />
-                        </button>
-
-                        <AnimatePresence>
-                          {projectOpen && (
-                            <motion.div
-                              initial={{
-                                height: 0,
-                                opacity: 0,
-                              }}
-                              animate={{
-                                height: "auto",
-                                opacity: 1,
-                              }}
-                              exit={{
-                                height: 0,
-                                opacity: 0,
-                              }}
-                              className="overflow-hidden pl-3 mt-2 space-y-2"
-                            >
-                              {item.children.map(
-                                (child) => (
-                                  <a
-                                    key={child.id}
-                                    href={`#${child.id}`}
-                                    onClick={() =>
-                                      setOpen(
-                                        false
-                                      )
-                                    }
-                                    className="block px-4 py-3 rounded-xl capitalize text-gray-300 hover:bg-white/5 hover:text-white"
-                                  >
-                                    {
-                                      child.label
-                                    }
-                                  </a>
-                                )
-                              )}
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </div>
+                        {isActive && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                        )}
+                      </motion.a>
                     );
-                  }
-
-                  return (
-                    <a
-                      key={item.id}
-                      href={`#${item.id}`}
-                      onClick={() =>
-                        setOpen(false)
-                      }
-                      className="block px-4 py-3 rounded-xl capitalize text-gray-300 hover:bg-white/5 hover:text-white"
-                    >
-                      {item.label}
-                    </a>
-                  );
-                })}
+                  })}
+                </div>
               </div>
 
-              {/* FOOTER */}
-              <div className="p-5 border-t border-white/10">
+              {/* Drawer footer */}
+              <div
+                className={`shrink-0 border-t p-5 ${
+                  isDark
+                    ? "border-white/[0.07]"
+                    : "border-white/20"
+                }`}
+              >
+                <div className="mb-4 flex items-center justify-between">
+                  <span
+                    className={`text-xs font-medium ${
+                      isDark ? "text-white/50" : "text-white/70"
+                    }`}
+                  >
+                    {language === "id" ? "Preferensi" : "Preferences"}
+                  </span>
+
+                  <PreferenceControls />
+                </div>
+
                 <a
                   href="#contact"
-                  onClick={() => setOpen(false)}
-                  className="h-12 rounded-xl bg-white text-black font-semibold flex items-center justify-center gap-2"
+                  onClick={closeMenu}
+                  className={`flex h-12 items-center justify-center gap-2 rounded-xl text-sm font-semibold transition ${
+                    isDark
+                      ? "bg-white text-neutral-950 hover:bg-cyan-400"
+                      : "bg-white text-blue-700 hover:bg-neutral-100"
+                  }`}
                 >
-                  <Sparkles size={16} />
-                  Start Project
+                  <BriefcaseBusiness size={16} />
+                  {language === "id" ? "Hubungi Saya" : "Let's Connect"}
+                  <ArrowUpRight size={15} />
                 </a>
+
+                <p
+                  className={`mt-4 text-center text-[10px] ${
+                    isDark ? "text-white/25" : "text-white/60"
+                  }`}
+                >
+                  IT & Digital Technology Professional
+                </p>
               </div>
-            </motion.div>
+            </motion.aside>
           </>
         )}
       </AnimatePresence>

@@ -1,65 +1,64 @@
+
 import { useState, useEffect } from "react";
 
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import About from "./components/About";
-import Services from "./components/Services";
+import Experience from "./components/Experience";
 import Skills from "./components/Skills";
 import Projects from "./components/Projects";
-import DesignWorks from "./components/DesignProjects";
-import Experience from "./components/Experience";
 import Contact from "./components/Contact";
 import Footer from "./components/Footer";
 import WelcomeScreen from "./components/WelcomeScreen";
 
+import { PreferencesProvider } from "./context/PreferencesContext";
+
 function App() {
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useState(false);
 
   useEffect(() => {
-    // 🔥 RESET kalau mau testing ulang
-    // localStorage.removeItem("intro");
-
     const seen = localStorage.getItem("intro");
 
-    if (seen === "true") {
-      setShowIntro(false);
-      return;
-    }
+    if (seen === "true") return;
+
+    setShowIntro(true);
 
     const timer = setTimeout(() => {
       setShowIntro(false);
       localStorage.setItem("intro", "true");
-    }, 2000);
+    }, 1500);
 
     return () => clearTimeout(timer);
   }, []);
 
   return (
-    <div className="bg-neutral-950 text-white font-sans">
+    <PreferencesProvider>
+      <div className="min-h-screen bg-neutral-950 font-sans text-white">
+        <WelcomeScreen show={showIntro} />
 
-      {/* 🔥 INTRO FULLSCREEN */}
-      <WelcomeScreen show={showIntro} />
-
-      {/* 🔥 SEMUA CONTENT DI-HIDE SELAMA INTRO */}
-      {!showIntro && (
-        <>
+        <div
+          aria-hidden={showIntro}
+          className={`transition-opacity duration-700 ${
+            showIntro
+              ? "pointer-events-none opacity-0"
+              : "opacity-100"
+          }`}
+        >
           <Navbar />
 
-          <main className="transition-opacity duration-700 opacity-100">
+          <main>
             <Hero />
             <About />
-            <Services />
+            <Experience />
             <Skills />
             <Projects />
-            <DesignWorks />
-            <Experience />
             <Contact />
           </main>
 
           <Footer />
-        </>
-      )}
-    </div>
+        </div>
+      </div>
+    </PreferencesProvider>
   );
 }
 
