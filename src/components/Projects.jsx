@@ -29,6 +29,10 @@ import {
   ReceiptText,
   Eye,
   X,
+
+  QrCode,
+
+
 } from "lucide-react";
 
 import { usePreferences } from "../context/PreferencesContext";
@@ -43,6 +47,7 @@ import flivSense from "../assets/images/flivSense.png";
 import flivTracking from "../assets/images/flivTracking.png";
 import pricelist from "../assets/images/pricelist.png";
 import itSupport from "../assets/images/it-support.png";
+import qrap from "../assets/images/qrap.png";
 
 // GRAPHIC DESIGN PREVIEW
 // Simpan gambar di public/projects/print-design/
@@ -53,7 +58,7 @@ const printDesigns = [
     subtitle: "Promotional & Event Posters",
     description:
       "A selection of poster designs created for promotional, informational, and event communication purposes.",
-    image: "/projects/print-design/poster.png",
+    image: "/projects/print-design/poster.webp",
     designType: "Poster",
     tech: ["Poster", "Print Design", "Visual Communication"],
   },
@@ -63,7 +68,7 @@ const printDesigns = [
     subtitle: "Large Format Visual Design",
     description:
       "A collection of banner designs developed for business promotions, events, and public-facing visual displays.",
-    image: "/projects/print-design/banner.png",
+    image: "/projects/print-design/banner.webp",
     designType: "Banner",
     tech: ["Banner", "Large Format", "Print Design"],
   },
@@ -73,7 +78,7 @@ const printDesigns = [
     subtitle: "Marketing & Informational Materials",
     description:
       "Printed communication materials designed to present information, services, and promotional messages clearly.",
-    image: "/projects/print-design/flyer.png",
+    image: "/projects/print-design/flyer.webp",
     designType: "Flyer & Brochure",
     tech: ["Flyer", "Brochure", "Layout Design"],
   },
@@ -83,7 +88,7 @@ const printDesigns = [
     subtitle: "Various Print Materials",
     description:
       "Selected print design work covering supporting promotional and business communication materials.",
-    image: "/projects/print-design/other.png",
+    image: "/projects/print-design/other.webp",
     designType: "Other Print",
     tech: ["Sticker", "Packaging", "Print Design"],
   },
@@ -125,6 +130,18 @@ const projects = [
     image: fliv,
     icon: Monitor,
     live: "https://flivdigitalservices.vercel.app/",
+  },
+  {
+    id: 15,
+    title: "QRAP – Free QR Code Generator",
+    subtitle: "Free QR Code Generator",
+    category: "Web App",
+    description:
+      "A free QR code generator web application that lets users create and download QR codes through a clean and straightforward interface.",
+    tech: ["React", "Vite", "Tailwind CSS"],
+    image: qrap,
+    icon: QrCode,
+    live: "https://myqrap.vercel.app/",
   },
   {
     id: 8,
@@ -355,6 +372,11 @@ const projectTranslations = {
       description:
         "Pilihan karya desain cetak untuk mendukung kebutuhan promosi dan komunikasi bisnis.",
     },
+    "QRAP – Free QR Code Generator": {
+      subtitle: "Generator QR Code Gratis",
+      description:
+        "Aplikasi web gratis untuk membuat dan mengunduh QR Code melalui antarmuka yang bersih dan mudah digunakan.",
+    },
   },
 };
 
@@ -406,20 +428,18 @@ function ProjectCard({
     >
       {/* PROJECT IMAGE */}
       <div
-        className={`relative flex h-[180px] shrink-0 items-center justify-center overflow-hidden sm:h-[190px] ${
-          isDark ? "bg-neutral-900" : "bg-neutral-100"
-        }`}
+        className={`relative flex h-[180px] shrink-0 items-center justify-center overflow-hidden sm:h-[190px] ${isDark ? "bg-neutral-900" : "bg-neutral-100"
+          }`}
       >
         {project.image ? (
           <img
             src={project.image}
             alt={`${project.title} preview`}
             loading="lazy"
-            className={`h-full w-full transition-transform duration-500 group-hover:scale-[1.02] ${
-              isGraphicDesign
-                ? "object-cover"
-                : "object-cover"
-            }`}
+            className={`h-full w-full transition-transform duration-500 group-hover:scale-[1.02] ${isGraphicDesign
+              ? "object-cover"
+              : "object-cover"
+              }`}
           />
         ) : (
           <div className="relative flex h-full w-full items-center justify-center bg-gradient-to-br from-cyan-500/[0.10] via-blue-500/[0.06] to-indigo-500/[0.10]">
@@ -431,9 +451,8 @@ function ProjectCard({
               </div>
 
               <span
-                className={`text-[9px] font-medium tracking-[0.2em] ${
-                  isDark ? "text-white/30" : "text-neutral-500"
-                }`}
+                className={`text-[9px] font-medium tracking-[0.2em] ${isDark ? "text-white/30" : "text-neutral-500"
+                  }`}
               >
                 {project.category === "IT Support"
                   ? t.technicalServices
@@ -480,11 +499,10 @@ function ProjectCard({
             {project.tech.slice(0, 4).map((tech) => (
               <span
                 key={tech}
-                className={`rounded-lg border px-2 py-1 text-[10px] ${
-                  isDark
-                    ? "border-white/[0.07] bg-white/[0.025] text-white/55"
-                    : "border-neutral-200 bg-neutral-50 text-neutral-600"
-                }`}
+                className={`rounded-lg border px-2 py-1 text-[10px] ${isDark
+                  ? "border-white/[0.07] bg-white/[0.025] text-white/55"
+                  : "border-neutral-200 bg-neutral-50 text-neutral-600"
+                  }`}
               >
                 {tech}
               </span>
@@ -500,9 +518,8 @@ function ProjectCard({
 
         {/* CARD FOOTER */}
         <div
-          className={`mt-auto flex min-h-10 shrink-0 items-center justify-between border-t pt-3 ${
-            isDark ? "border-white/[0.07]" : "border-neutral-200"
-          }`}
+          className={`mt-auto flex min-h-10 shrink-0 items-center justify-between border-t pt-3 ${isDark ? "border-white/[0.07]" : "border-neutral-200"
+            }`}
         >
           <span className={`text-[10px] ${mutedText}`}>
             {t.selectedWork}
@@ -599,19 +616,17 @@ function PreviewModal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 10 }}
             transition={{ duration: 0.2 }}
-            className={`relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border shadow-2xl ${
-              isDark
-                ? "border-white/10 bg-neutral-950"
-                : "border-neutral-200 bg-white"
-            }`}
+            className={`relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border shadow-2xl ${isDark
+              ? "border-white/10 bg-neutral-950"
+              : "border-neutral-200 bg-white"
+              }`}
           >
             {/* MODAL HEADER */}
             <div
-              className={`flex shrink-0 items-center justify-between gap-4 border-b px-4 py-3 sm:px-6 ${
-                isDark
-                  ? "border-white/[0.07]"
-                  : "border-neutral-200"
-              }`}
+              className={`flex shrink-0 items-center justify-between gap-4 border-b px-4 py-3 sm:px-6 ${isDark
+                ? "border-white/[0.07]"
+                : "border-neutral-200"
+                }`}
             >
               <div className="min-w-0">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-cyan-500">
@@ -619,9 +634,8 @@ function PreviewModal({
                 </p>
 
                 <h3
-                  className={`mt-1 truncate text-sm font-semibold sm:text-base ${
-                    isDark ? "text-white" : "text-neutral-900"
-                  }`}
+                  className={`mt-1 truncate text-sm font-semibold sm:text-base ${isDark ? "text-white" : "text-neutral-900"
+                    }`}
                 >
                   {project.title}
                 </h3>
@@ -631,11 +645,10 @@ function PreviewModal({
                 type="button"
                 onClick={onClose}
                 aria-label={t.close}
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 ${
-                  isDark
-                    ? "border-white/10 bg-white/[0.04] text-white/60 hover:border-cyan-400/30 hover:text-white"
-                    : "border-neutral-200 bg-neutral-50 text-neutral-500 hover:border-cyan-400/30 hover:text-neutral-900"
-                }`}
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 ${isDark
+                  ? "border-white/10 bg-white/[0.04] text-white/60 hover:border-cyan-400/30 hover:text-white"
+                  : "border-neutral-200 bg-neutral-50 text-neutral-500 hover:border-cyan-400/30 hover:text-neutral-900"
+                  }`}
               >
                 <X size={18} />
               </button>
@@ -643,9 +656,8 @@ function PreviewModal({
 
             {/* IMAGE */}
             <div
-              className={`flex min-h-0 flex-1 items-center justify-center overflow-auto p-3 sm:p-6 ${
-                isDark ? "bg-neutral-900" : "bg-neutral-100"
-              }`}
+              className={`flex min-h-0 flex-1 items-center justify-center overflow-auto p-3 sm:p-6 ${isDark ? "bg-neutral-900" : "bg-neutral-100"
+                }`}
             >
               <img
                 src={project.image}
@@ -656,24 +668,21 @@ function PreviewModal({
 
             {/* MODAL FOOTER */}
             <div
-              className={`flex shrink-0 flex-col gap-1 border-t px-4 py-3 sm:px-6 ${
-                isDark
-                  ? "border-white/[0.07]"
-                  : "border-neutral-200"
-              }`}
+              className={`flex shrink-0 flex-col gap-1 border-t px-4 py-3 sm:px-6 ${isDark
+                ? "border-white/[0.07]"
+                : "border-neutral-200"
+                }`}
             >
               <p
-                className={`text-xs font-medium ${
-                  isDark ? "text-white/80" : "text-neutral-800"
-                }`}
+                className={`text-xs font-medium ${isDark ? "text-white/80" : "text-neutral-800"
+                  }`}
               >
                 {subtitle}
               </p>
 
               <p
-                className={`text-xs leading-relaxed ${
-                  isDark ? "text-white/40" : "text-neutral-500"
-                }`}
+                className={`text-xs leading-relaxed ${isDark ? "text-white/40" : "text-neutral-500"
+                  }`}
               >
                 {description}
               </p>
@@ -702,8 +711,8 @@ export default function Projects() {
     activeCategory === "All"
       ? projects
       : projects.filter(
-          (project) => project.category === activeCategory
-        );
+        (project) => project.category === activeCategory
+      );
 
   const selectCategory = (category) => {
     setActiveCategory(category);
@@ -785,28 +794,25 @@ export default function Projects() {
   return (
     <section
       id="projects"
-      className={`relative overflow-hidden px-4 py-20 transition-colors duration-300 sm:py-24 lg:py-28 ${
-        isDark
-          ? "bg-neutral-950 text-white"
-          : "bg-neutral-50 text-neutral-950"
-      }`}
+      className={`relative overflow-hidden px-4 py-20 transition-colors duration-300 sm:py-24 lg:py-28 ${isDark
+        ? "bg-neutral-950 text-white"
+        : "bg-neutral-50 text-neutral-950"
+        }`}
     >
       {/* BACKGROUND */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
-          className={`absolute -left-32 top-20 h-72 w-72 rounded-full blur-[110px] ${
-            isDark
-              ? "bg-cyan-500/[0.06]"
-              : "bg-cyan-400/[0.10]"
-          }`}
+          className={`absolute -left-32 top-20 h-72 w-72 rounded-full blur-[110px] ${isDark
+            ? "bg-cyan-500/[0.06]"
+            : "bg-cyan-400/[0.10]"
+            }`}
         />
 
         <div
-          className={`absolute -right-32 bottom-10 h-72 w-72 rounded-full blur-[110px] ${
-            isDark
-              ? "bg-indigo-500/[0.07]"
-              : "bg-indigo-400/[0.10]"
-          }`}
+          className={`absolute -right-32 bottom-10 h-72 w-72 rounded-full blur-[110px] ${isDark
+            ? "bg-indigo-500/[0.07]"
+            : "bg-indigo-400/[0.10]"
+            }`}
         />
       </div>
 
@@ -863,11 +869,10 @@ export default function Projects() {
                 type="button"
                 onClick={() => selectCategory(category.value)}
                 aria-pressed={active}
-                className={`flex min-h-12 items-center justify-center rounded-xl px-2 py-3 text-xs font-medium transition-all duration-200 sm:px-3 sm:text-sm ${
-                  active
-                    ? "bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 text-white shadow-lg shadow-blue-500/10"
-                    : inactiveFilter
-                }`}
+                className={`flex min-h-12 items-center justify-center rounded-xl px-2 py-3 text-xs font-medium transition-all duration-200 sm:px-3 sm:text-sm ${active
+                  ? "bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 text-white shadow-lg shadow-blue-500/10"
+                  : inactiveFilter
+                  }`}
               >
                 {language === "id" ? category.id : category.en}
               </button>
@@ -886,11 +891,10 @@ export default function Projects() {
               type="button"
               onClick={() => moveCarousel(-1)}
               aria-label={t.previous}
-              className={`flex h-9 w-9 items-center justify-center rounded-xl border transition ${
-                isDark
-                  ? "border-white/[0.07] bg-white/[0.025] text-white/60 hover:border-cyan-400/30 hover:text-cyan-300"
-                  : "border-neutral-200 bg-white text-neutral-500 hover:border-cyan-400/50 hover:text-blue-600"
-              }`}
+              className={`flex h-9 w-9 items-center justify-center rounded-xl border transition ${isDark
+                ? "border-white/[0.07] bg-white/[0.025] text-white/60 hover:border-cyan-400/30 hover:text-cyan-300"
+                : "border-neutral-200 bg-white text-neutral-500 hover:border-cyan-400/50 hover:text-blue-600"
+                }`}
             >
               <ArrowLeft size={15} />
             </button>
@@ -899,11 +903,10 @@ export default function Projects() {
               type="button"
               onClick={() => moveCarousel(1)}
               aria-label={t.next}
-              className={`flex h-9 w-9 items-center justify-center rounded-xl border transition ${
-                isDark
-                  ? "border-white/[0.07] bg-white/[0.025] text-white/60 hover:border-cyan-400/30 hover:text-cyan-300"
-                  : "border-neutral-200 bg-white text-neutral-500 hover:border-cyan-400/50 hover:text-blue-600"
-              }`}
+              className={`flex h-9 w-9 items-center justify-center rounded-xl border transition ${isDark
+                ? "border-white/[0.07] bg-white/[0.025] text-white/60 hover:border-cyan-400/30 hover:text-cyan-300"
+                : "border-neutral-200 bg-white text-neutral-500 hover:border-cyan-400/50 hover:text-blue-600"
+                }`}
             >
               <ArrowRight size={15} />
             </button>
@@ -942,21 +945,19 @@ export default function Projects() {
                   aria-current={
                     activeIndex === index ? "true" : undefined
                   }
-                  className={`h-1.5 rounded-full transition-all duration-300 ${
-                    activeIndex === index
-                      ? "w-6 bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500"
-                      : isDark
-                        ? "w-1.5 bg-white/20"
-                        : "w-1.5 bg-neutral-300"
-                  }`}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${activeIndex === index
+                    ? "w-6 bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500"
+                    : isDark
+                      ? "w-1.5 bg-white/20"
+                      : "w-1.5 bg-neutral-300"
+                    }`}
                 />
               ))}
             </div>
 
             <span
-              className={`text-[10px] ${
-                isDark ? "text-gray-500" : "text-neutral-500"
-              }`}
+              className={`text-[10px] ${isDark ? "text-gray-500" : "text-neutral-500"
+                }`}
             >
               {t.swipe}
             </span>
