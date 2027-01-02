@@ -1,5 +1,6 @@
 
 import { motion, useReducedMotion } from "framer-motion";
+import { useState } from "react";
 import {
   ArrowRight,
   Download,
@@ -13,6 +14,8 @@ import {
   Network,
   Settings,
   Languages,
+  ChevronDown,
+  X,
 } from "lucide-react";
 
 import { usePreferences } from "../context/PreferencesContext";
@@ -145,6 +148,8 @@ export default function About() {
   const isDark = theme === "dark";
   const t = content[language] || content.en;
 
+  const [selectedCV, setSelectedCV] = useState(null);
+
   const profileInfo = [
     {
       icon: profileIcons[0],
@@ -226,21 +231,18 @@ export default function About() {
       {/* Background */}
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div
-          className={`absolute -left-40 -top-40 h-[450px] w-[450px] rounded-full blur-[140px] ${
-            isDark ? "bg-blue-500/[0.07]" : "bg-blue-400/[0.10]"
-          }`}
+          className={`absolute -left-40 -top-40 h-[450px] w-[450px] rounded-full blur-[140px] ${isDark ? "bg-blue-500/[0.07]" : "bg-blue-400/[0.10]"
+            }`}
         />
 
         <div
-          className={`absolute -bottom-40 -right-40 h-[450px] w-[450px] rounded-full blur-[140px] ${
-            isDark ? "bg-cyan-500/[0.07]" : "bg-cyan-400/[0.10]"
-          }`}
+          className={`absolute -bottom-40 -right-40 h-[450px] w-[450px] rounded-full blur-[140px] ${isDark ? "bg-cyan-500/[0.07]" : "bg-cyan-400/[0.10]"
+            }`}
         />
 
         <div
-          className={`absolute inset-0 bg-[linear-gradient(rgba(128,128,128,0.6)_1px,transparent_1px),linear-gradient(90deg,rgba(128,128,128,0.6)_1px,transparent_1px)] bg-[size:55px_55px] ${
-            isDark ? "opacity-[0.02]" : "opacity-[0.035]"
-          }`}
+          className={`absolute inset-0 bg-[linear-gradient(rgba(128,128,128,0.6)_1px,transparent_1px),linear-gradient(90deg,rgba(128,128,128,0.6)_1px,transparent_1px)] bg-[size:55px_55px] ${isDark ? "opacity-[0.02]" : "opacity-[0.035]"
+            }`}
         />
       </div>
 
@@ -324,9 +326,8 @@ export default function About() {
 
                       <div className="min-w-0">
                         <h4
-                          className={`text-sm font-semibold ${
-                            isDark ? "text-white" : "text-neutral-900"
-                          }`}
+                          className={`text-sm font-semibold ${isDark ? "text-white" : "text-neutral-900"
+                            }`}
                         >
                           {item.title}
                         </h4>
@@ -371,9 +372,8 @@ export default function About() {
                     </p>
 
                     <h3
-                      className={`mt-3 text-xl font-bold sm:text-2xl ${
-                        isDark ? "text-white" : "text-neutral-900"
-                      }`}
+                      className={`mt-3 text-xl font-bold sm:text-2xl ${isDark ? "text-white" : "text-neutral-900"
+                        }`}
                     >
                       Muhammad Rafli Tawil
                     </h3>
@@ -385,11 +385,10 @@ export default function About() {
 
                   {/* Profile Information */}
                   <div
-                    className={`divide-y ${
-                      isDark
-                        ? "divide-white/[0.06]"
-                        : "divide-neutral-100"
-                    }`}
+                    className={`divide-y ${isDark
+                      ? "divide-white/[0.06]"
+                      : "divide-neutral-100"
+                      }`}
                   >
                     {profileInfo.map((item) => {
                       const Icon = item.icon;
@@ -400,11 +399,10 @@ export default function About() {
                           className="flex items-center gap-4 py-4 first:pt-6 last:pb-6"
                         >
                           <div
-                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-cyan-500 ${
-                              isDark
-                                ? "border-white/10 bg-white/[0.04]"
-                                : "border-neutral-200 bg-neutral-50"
-                            }`}
+                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-cyan-500 ${isDark
+                              ? "border-white/10 bg-white/[0.04]"
+                              : "border-neutral-200 bg-neutral-50"
+                              }`}
                           >
                             <Icon size={17} strokeWidth={1.8} />
                           </div>
@@ -431,11 +429,10 @@ export default function About() {
                   <div className={`border-t pt-6 ${profileBorder}`}>
                     <div className="mb-5">
                       <p
-                        className={`text-[10px] font-semibold uppercase tracking-[0.18em] sm:text-xs ${
-                          isDark
-                            ? "text-neutral-400"
-                            : "text-neutral-600"
-                        }`}
+                        className={`text-[10px] font-semibold uppercase tracking-[0.18em] sm:text-xs ${isDark
+                          ? "text-neutral-400"
+                          : "text-neutral-600"
+                          }`}
                       >
                         {t.learningTitle}
                       </p>
@@ -461,11 +458,10 @@ export default function About() {
                             />
 
                             <span
-                              className={`text-[11px] font-medium leading-relaxed ${
-                                isDark
-                                  ? "text-neutral-300"
-                                  : "text-neutral-700"
-                              }`}
+                              className={`text-[11px] font-medium leading-relaxed ${isDark
+                                ? "text-neutral-300"
+                                : "text-neutral-700"
+                                }`}
                             >
                               {item}
                             </span>
@@ -487,26 +483,119 @@ export default function About() {
                   {t.experienceButton}
                   <ArrowRight size={17} />
                 </a>
+                <details className="group relative">
+                  <summary
+                    className={`inline-flex h-12 cursor-pointer list-none items-center justify-center gap-2 rounded-xl border px-5 text-sm font-medium transition-colors duration-200 ${isDark
+                      ? "border-white/10 bg-white/[0.03] text-white hover:bg-white/[0.09]"
+                      : "border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-100"
+                      }`}
+                  >
+                    <Download size={17} />
+                    {t.cvButton}
+                    <ChevronDown
+                      size={15}
+                      className="transition-transform duration-200 group-open:rotate-180"
+                    />
+                  </summary>
 
-                <a
-                  href="/cv.pdf"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={`inline-flex h-12 items-center justify-center gap-2 rounded-xl border px-5 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 focus-visible:ring-offset-2 sm:px-6 ${
-                    isDark
-                      ? "border-white/10 bg-white/[0.03] text-white hover:bg-white/[0.09] focus-visible:ring-offset-neutral-950"
-                      : "border-neutral-200 bg-white text-neutral-800 hover:bg-neutral-100 focus-visible:ring-offset-neutral-50"
-                  }`}
-                >
-                  <Download size={17} />
-                  {t.cvButton}
-                </a>
+                  <div
+                    className={`absolute bottom-full right-0 z-50 mb-2 w-64 overflow-hidden rounded-xl border p-1.5 shadow-xl ${isDark
+                      ? "border-white/10 bg-neutral-900"
+                      : "border-neutral-200 bg-white"
+                      }`}
+                  >
+                    {[
+                      {
+                        label: "IT Support",
+                        file: "/cv/cv-it-support.png",
+                      },
+                      {
+                        label: "Junior Frontend Developer",
+                        file: "/cv/cv-frontend-developer.png",
+                      },
+                      {
+                        label: "Graphic Designer",
+                        file: "/cv/cv-graphic-designer.png",
+                      },
+                      {
+                        label: "IT & Digital Technology Professional",
+                        file: "/cv/cv-it-digital-technology.png",
+                      },
+                    ].map((cv) => (
+                      <button
+                        key={cv.file}
+                        type="button"
+                        onClick={() => setSelectedCV(cv)}
+                        className={`block w-full rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${isDark
+                          ? "text-neutral-300 hover:bg-white/[0.07] hover:text-white"
+                          : "text-neutral-700 hover:bg-neutral-100"
+                          }`}
+                      >
+                        {cv.label}
+                      </button>
+                    ))}
+                  </div>
+                </details>
               </div>
             </div>
           </motion.div>
 
         </div>
       </div>
+      {selectedCV && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+          onClick={() => setSelectedCV(null)}
+        >
+          <div
+            className={`relative flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border ${isDark
+                ? "border-white/10 bg-neutral-950"
+                : "border-neutral-200 bg-white"
+              }`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-neutral-500/20 p-4">
+              <h3 className="text-sm font-semibold">{selectedCV.label}</h3>
+
+              <button
+                type="button"
+                onClick={() => setSelectedCV(null)}
+                className="rounded-lg p-2 hover:bg-neutral-500/10"
+                aria-label="Tutup preview"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="min-h-0 overflow-auto bg-neutral-500/5 p-3">
+              <img
+                src={selectedCV.file}
+                alt={`CV ${selectedCV.label}`}
+                className="mx-auto h-auto w-full max-w-2xl rounded-lg object-contain"
+              />
+            </div>
+
+            <div className="flex justify-end gap-3 border-t border-neutral-500/20 p-4">
+              <button
+                type="button"
+                onClick={() => setSelectedCV(null)}
+                className="rounded-xl border border-neutral-500/20 px-4 py-2.5 text-sm"
+              >
+                Tutup
+              </button>
+
+              <a
+                href={selectedCV.file}
+                download
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-500 px-5 py-2.5 text-sm font-semibold text-white"
+              >
+                <Download size={16} />
+                Unduh CV
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
